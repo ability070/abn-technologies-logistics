@@ -1,62 +1,31 @@
 {
   "name": "ABN Logistics",
   "short_name": "ABN Logistics",
-  "description": "Book deliveries, pay online and track your parcels across Nigeria.",
-  "start_url": "./abn-logistics.html",
-  "scope": "./",
+  "description": "Smart Logistics & Reliable Delivery in Nigeria by ABN Technologies",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#050814",
+  "background_color": "#020a2e",
   "theme_color": "#0a2a9e",
-  "lang": "en-NG",
-  "categories": [
-    "business",
-    "shopping",
-    "utilities"
-  ],
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "Book a Delivery",
-      "url": "./abn-logistics.html#book",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Track Shipment",
-      "url": "./abn-logistics.html#track",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
-  "id": "./abn-logistics.html"
+  ]
 }
