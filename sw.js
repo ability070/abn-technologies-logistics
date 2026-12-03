@@ -19,7 +19,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[SW] Caching core assets');
-      return cache.addAll(ASSETS_TO_CACHE);
+      // Catch errors so a single missing image doesn't break the whole SW installation
+      return cache.addAll(ASSETS_TO_CACHE).catch(err => {
+        console.warn('[SW] Warning: Failed to cache some assets:', err);
+      });
     })
   );
   self.skipWaiting(); // Activate immediately without waiting for old tabs to close
@@ -60,8 +63,8 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          // If offline, serve the cached index.html (your SPA will handle the hash routing)
-          return caches.match('/index.html');
+          // If offline, serve the cached index.html (your SPA will handle the section switching)
+          return caches.match('/index.html').then(cached => cached || caches.match('/'));
         })
     );
     return;
