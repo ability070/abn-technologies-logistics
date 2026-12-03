@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#050814">
+  <meta name="theme-color" content="#0a2a9e">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ABN Logistics">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/x-icon" href="images/favicon.ico">
   <title>ABN Logistics | Smart Logistics & Reliable Delivery in Nigeria</title>
@@ -18,7 +18,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://js.paystack.co/v1/inline.js"></script>
   <script src="https://js.paystack.co/v1/inline.js"></script>
   <style>
     :root { --navy-950: #050814; --navy-900: #0a0f1c; --navy-800: #111827; --navy-700: #1f2937; --electric-400: #22d3ee; --electric-500: #0ea5e9; --electric-600: #0284c7; --white: #ffffff; --gray-200: #e5e7eb; --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280; --gray-600: #4b5563; --success: #22c55e; --warning: #f59e0b; --delayed: #a855f7; --font-sans: 'Inter', system-ui, sans-serif; }
@@ -42,7 +41,8 @@
     .nav-container { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
     .logo { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
     .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(14, 165, 233, 0.05)); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 12px; color: var(--electric-400); display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
-    .logo:hover .logo-icon { transform: rotate(-5deg) scale(1.05); }
+    .logo:hover .logo-icon, .logo:hover .logo-img { transform: rotate(-5deg) scale(1.05); }
+    .logo-img { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; transition: all 0.3s; flex-shrink: 0; }
     .logo-text { display: flex; flex-direction: column; }
     .logo-text .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
     .logo-text .tagline { font-size: 0.65rem; color: var(--electric-400); letter-spacing: 0.15em; font-weight: 600; text-transform: uppercase; }
@@ -178,7 +178,7 @@ select.form-input option { background: var(--navy-800); }
   <nav class="navbar">
     <div class="container nav-container">
       <div class="logo" onclick="navigateTo('home')">
-        <div class="logo-icon"><i data-lucide="package"></i></div>
+        <img class="logo-img" src="abn-logo.png" alt="ABN Logistics logo" width="44" height="44">
         <div class="logo-text">
           <span class="brand">ABN Logistics</span>
           <span class="tagline">A Division of ABN Technologies</span>
@@ -494,7 +494,7 @@ select.form-input option { background: var(--navy-800); }
       <div class="footer-grid">
         <div>
           <div class="logo" style="margin-bottom: 1rem;">
-            <div class="logo-icon"><i data-lucide="package"></i></div>
+            <img class="logo-img" src="abn-logo.png" alt="ABN Logistics logo" width="44" height="44">
             <div class="logo-text"><span class="brand">ABN Logistics</span><span class="tagline">A Division of ABN Technologies</span></div>
           </div>
           <p style="color: var(--gray-400); font-size: 0.9rem; margin-bottom: 1.5rem; max-width: 300px;">Smart logistics. Reliable delivery. Powered by technology.</p>

@@ -1,4 +1,4 @@
-const CACHE = 'abn-v2';
+const CACHE = 'abn-v3';
 const SHELL = ['./abn-logistics.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
