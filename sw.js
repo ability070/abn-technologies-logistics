@@ -1,40 +1,37 @@
-const CACHE_NAME = 'abn-logistics-v1';
+const CACHE_NAME = 'abn-logistics-v2'; // Version bumped to force refresh
 
-// Core assets to cache immediately upon installation
-const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap',
-  'https://unpkg.com/lucide@latest',
-  'https://js.paystack.co/v1/inline.js'
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
-// 1. Install Event: Cache the core app shell
+// Install: Cache core files
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing Service Worker...');
+  console.log('[SW] Installing...');
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Caching core assets');
-      // Catch errors so a single missing image doesn't break the whole SW installation
-      return cache.addAll(ASSETS_TO_CACHE).catch(err => {
-        console.warn('[SW] Warning: Failed to cache some assets:', err);
-      });
-    })
+    caches.open(CACHE_NAME)
+      .then(cache => {
+        console.log('[SW] Caching core assets');
+        return cache.addAll(CORE_ASSETS);
+      })
+      .catch(err => {
+        console.warn('[SW] Cache addAll failed:', err);
+      })
   );
-  self.skipWaiting(); // Activate immediately without waiting for old tabs to close
+  self.skipWaiting();
 });
 
-// 2. Activate Event: Clean up old caches to save space
+// Activate: Clean old caches
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating Service Worker...');
+  console.log('[SW] Activating...');
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
+    caches.keys().then(cacheNames => {
       return Promise.all(
-        cacheNames.map((cacheName) => {
+        cacheNames.map(cacheName => {
           if (cacheName !== CACHE_NAME) {
             console.log('[SW] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
@@ -43,54 +40,68 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
-  self.clients.claim(); // Take control of all open pages immediately
+  self.clients.claim();
 });
 
-// 3. Fetch Event: Serve from cache, fallback to network (and cache new things)
+// Fetch: Smart routing for SPA
 self.addEventListener('fetch', (event) => {
-  const requestUrl = new URL(event.request.url);
+  const { request } = event;
+  const url = new URL(request.url);
 
-  // For navigation requests (the main HTML page / SPA routing)
-  if (event.request.mode === 'navigate' || (event.request.method === 'GET' && event.request.headers.get('accept').includes('text/html'))) {
+  // Skip non-GET requests
+  if (request.method !== 'GET') return;
+
+  // For HTML navigation requests (the app shell)
+  if (request.mode === 'navigate' || 
+      (request.headers.get('accept') && request.headers.get('accept').includes('text/html'))) {
+    
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          // Clone and cache the fresh response
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-          return response;
+      fetch(request)
+        .then(networkResponse => {
+          // Update cache with fresh copy
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put('./index.html', responseClone);
+            });
+          }
+          return networkResponse;
         })
         .catch(() => {
-          // If offline, serve the cached index.html (your SPA will handle the section switching)
-          return caches.match('/index.html').then(cached => cached || caches.match('/'));
+          // Offline: serve cached index.html
+          console.log('[SW] Network failed, serving cached index.html');
+          return caches.match('./index.html')
+            .then(cached => cached || caches.match('./'));
         })
     );
     return;
   }
 
-  // For all other requests (images, scripts, styles, API calls)
+  // For all other assets (images, scripts, fonts, CSS)
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    caches.match(request).then(cachedResponse => {
       if (cachedResponse) {
-        return cachedResponse; // Return from cache for speed
+        return cachedResponse;
       }
-      // If not in cache, fetch from network
-      return fetch(event.request).then((networkResponse) => {
-        // Don't cache failed responses or non-GET requests
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
+      
+      return fetch(request)
+        .then(networkResponse => {
+          // Only cache successful same-origin requests
+          if (networkResponse && 
+              networkResponse.status === 200 && 
+              (networkResponse.type === 'basic' || networkResponse.type === 'cors')) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(request, responseClone);
+            });
+          }
           return networkResponse;
-        }
-        // Cache the new successful response for next time
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
+        })
+        .catch(error => {
+          console.warn('[SW] Fetch failed:', request.url, error);
+          // Return empty response for failed assets to prevent broken UI
+          return new Response('', { status: 404, statusText: 'Not found' });
         });
-        return networkResponse;
-      }).catch(() => {
-        // Silent fail for offline images/assets
-      });
     })
   );
 });

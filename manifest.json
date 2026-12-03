@@ -2,8 +2,8 @@
   "name": "ABN Logistics",
   "short_name": "ABN Logistics",
   "description": "Smart Logistics & Reliable Delivery in Nigeria by ABN Technologies",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#020a2e",
   "theme_color": "#0a2a9e",
@@ -20,6 +20,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

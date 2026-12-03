@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Prevent aggressive caching on iOS to ensure fresh updates load -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0a2a9e">
   <meta name="mobile-web-app-capable" content="yes">
@@ -154,14 +160,14 @@
     .map-container { padding: 0; border-radius: 20px; overflow: hidden; min-height: 450px; background: rgba(7, 24, 94, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); }
     .dark-map { width: 100%; height: 100%; min-height: 450px; border: 0; filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
 
-.book-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.quote { position: sticky; top: 6rem; padding: 1.75rem; border-radius: 16px; }
-.quote-row { display: flex; justify-content: space-between; padding: .5rem 0; color: var(--gray-400); font-size: .95rem; }
-.quote-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem; margin-top: .5rem; border-top: 1px solid rgba(255,255,255,.1); font-weight: 700; }
-.quote-total span:last-child { font-size: 1.75rem; font-weight: 800; color: var(--electric-400); }
-select.form-input option { background: var(--navy-800); }
-@media (max-width: 900px) { .book-grid { grid-template-columns: 1fr; } .quote { position: static; } .form-row { grid-template-columns: 1fr; } }
+    .book-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .quote { position: sticky; top: 6rem; padding: 1.75rem; border-radius: 16px; }
+    .quote-row { display: flex; justify-content: space-between; padding: .5rem 0; color: var(--gray-400); font-size: .95rem; }
+    .quote-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem; margin-top: .5rem; border-top: 1px solid rgba(255,255,255,.1); font-weight: 700; }
+    .quote-total span:last-child { font-size: 1.75rem; font-weight: 800; color: var(--electric-400); }
+    select.form-input option { background: var(--navy-800); }
+    @media (max-width: 900px) { .book-grid { grid-template-columns: 1fr; } .quote { position: static; } .form-row { grid-template-columns: 1fr; } }
 
     .install-btn { position: fixed; bottom: 2rem; left: 2rem; z-index: 999; display: none; align-items: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: 9999px; background: linear-gradient(135deg, var(--electric-400), var(--electric-500)); color: var(--navy-950); font-weight: 700; font-size: .9rem; box-shadow: 0 10px 30px -8px rgba(245, 166, 35,.6); }
     .install-btn.show { display: inline-flex; }
@@ -303,51 +309,51 @@ select.form-input option { background: var(--navy-800); }
       </div>
     </section>
 
-<section id="book" class="page-section">
-  <div class="container">
-    <div class="section-title">
-      <h2>Book a <span class="text-gradient">Delivery</span></h2>
-      <p>Fill in the details, pay securely online, and get a tracking number instantly.</p>
-    </div>
-    <div class="book-grid">
-      <form id="bookForm" class="glass card">
-        <div class="form-row">
-          <div class="form-group"><label>Your name</label><input class="form-input" id="bSender" required></div>
-          <div class="form-group"><label>Your phone</label><input class="form-input" id="bSenderPhone" type="tel" required></div>
+    <section id="book" class="page-section">
+      <div class="container">
+        <div class="section-title">
+          <h2>Book a <span class="text-gradient">Delivery</span></h2>
+          <p>Fill in the details, pay securely online, and get a tracking number instantly.</p>
         </div>
-        <div class="form-group"><label>Your email (for payment receipt)</label><input class="form-input" id="bEmail" type="email" required></div>
-        <div class="form-group"><label>Pickup address</label><input class="form-input" id="bPickup" required></div>
-        <div class="form-group"><label>Delivery address</label><input class="form-input" id="bDropoff" required></div>
-        <div class="form-row">
-          <div class="form-group"><label>Receiver's name</label><input class="form-input" id="bReceiver" required></div>
-          <div class="form-group"><label>Receiver's phone</label><input class="form-input" id="bReceiverPhone" type="tel" required></div>
+        <div class="book-grid">
+          <form id="bookForm" class="glass card">
+            <div class="form-row">
+              <div class="form-group"><label>Your name</label><input class="form-input" id="bSender" required></div>
+              <div class="form-group"><label>Your phone</label><input class="form-input" id="bSenderPhone" type="tel" required></div>
+            </div>
+            <div class="form-group"><label>Your email (for payment receipt)</label><input class="form-input" id="bEmail" type="email" required></div>
+            <div class="form-group"><label>Pickup address</label><input class="form-input" id="bPickup" required></div>
+            <div class="form-group"><label>Delivery address</label><input class="form-input" id="bDropoff" required></div>
+            <div class="form-row">
+              <div class="form-group"><label>Receiver's name</label><input class="form-input" id="bReceiver" required></div>
+              <div class="form-group"><label>Receiver's phone</label><input class="form-input" id="bReceiverPhone" type="tel" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Delivery type</label>
+                <select class="form-input" id="bScope"><option value="local">Local (within city, bike)</option><option value="intercity">Intercity (truck)</option></select></div>
+              <div class="form-group"><label>Parcel size</label>
+                <select class="form-input" id="bWeight"><option value="light">Small (up to 5kg)</option><option value="medium">Medium (up to 20kg)</option><option value="heavy">Large (up to 50kg)</option></select></div>
+            </div>
+            <div class="form-group"><label>What are you sending?</label><textarea class="form-input" id="bDesc" rows="2" required></textarea></div>
+            <button type="submit" id="bookBtn" class="btn-primary" style="width:100%;justify-content:center;">Book & Pay</button>
+          </form>
+          <aside>
+            <div class="glass quote">
+              <h3 style="margin-bottom:1rem;">Price Summary</h3>
+              <div class="quote-row"><span>Delivery</span><span id="qBase"></span></div>
+              <div class="quote-row"><span>Size surcharge</span><span id="qWeight"></span></div>
+              <div class="quote-total"><span>Total</span><span id="qTotal"></span></div>
+            </div>
+            <div id="bookDone" class="glass quote" style="display:none;margin-top:1rem;position:static;">
+              <p id="bookMsg" style="margin-bottom:.75rem;"></p>
+              <p style="font-size:1.4rem;font-weight:800;color:var(--electric-400);" id="bookId"></p>
+              <button id="payRetry" class="btn-primary" style="display:none;margin-top:1rem;">Pay now</button>
+              <button id="goTrack" class="btn-secondary" style="margin-top:1rem;">Track this parcel</button>
+            </div>
+          </aside>
         </div>
-        <div class="form-row">
-          <div class="form-group"><label>Delivery type</label>
-            <select class="form-input" id="bScope"><option value="local">Local (within city, bike)</option><option value="intercity">Intercity (truck)</option></select></div>
-          <div class="form-group"><label>Parcel size</label>
-            <select class="form-input" id="bWeight"><option value="light">Small (up to 5kg)</option><option value="medium">Medium (up to 20kg)</option><option value="heavy">Large (up to 50kg)</option></select></div>
-        </div>
-        <div class="form-group"><label>What are you sending?</label><textarea class="form-input" id="bDesc" rows="2" required></textarea></div>
-        <button type="submit" id="bookBtn" class="btn-primary" style="width:100%;justify-content:center;">Book & Pay</button>
-      </form>
-      <aside>
-        <div class="glass quote">
-          <h3 style="margin-bottom:1rem;">Price Summary</h3>
-          <div class="quote-row"><span>Delivery</span><span id="qBase"></span></div>
-          <div class="quote-row"><span>Size surcharge</span><span id="qWeight"></span></div>
-          <div class="quote-total"><span>Total</span><span id="qTotal"></span></div>
-        </div>
-        <div id="bookDone" class="glass quote" style="display:none;margin-top:1rem;position:static;">
-          <p id="bookMsg" style="margin-bottom:.75rem;"></p>
-          <p style="font-size:1.4rem;font-weight:800;color:var(--electric-400);" id="bookId"></p>
-          <button id="payRetry" class="btn-primary" style="display:none;margin-top:1rem;">Pay now</button>
-          <button id="goTrack" class="btn-secondary" style="margin-top:1rem;">Track this parcel</button>
-        </div>
-      </aside>
-    </div>
-  </div>
-</section>
+      </div>
+    </section>
 
     <section id="track" class="page-section">
       <div class="container" style="max-width: 800px;">
@@ -542,7 +548,7 @@ select.form-input option { background: var(--navy-800); }
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtsaTELuDiORmcKq7TALhYjBBUr4ec_xQ",
@@ -685,96 +691,96 @@ select.form-input option { background: var(--navy-800); }
       });
     }
 
-// ---- Booking + Paystack ----
-const PAYSTACK_KEY = 'pk_test_REPLACE_ME';          // your Paystack public key
-const PRICES = { local: 2500, intercity: 9000 };    // ₦, edit to your rates
-const WEIGHT = { light: 0, medium: 1500, heavy: 4000 };
-const naira = n => '₦' + n.toLocaleString('en-NG');
-const $ = id => document.getElementById(id);
+    // ---- Booking + Paystack ----
+    const PAYSTACK_KEY = 'pk_test_REPLACE_ME';          // your Paystack public key
+    const PRICES = { local: 2500, intercity: 9000 };    // ₦, edit to your rates
+    const WEIGHT = { light: 0, medium: 1500, heavy: 4000 };
+    const naira = n => '₦' + n.toLocaleString('en-NG');
+    const $ = id => document.getElementById(id);
 
-function getQuote() {
-  const base = PRICES[$('bScope').value], extra = WEIGHT[$('bWeight').value];
-  return { base, extra, total: base + extra };
-}
-function renderQuote() {
-  const q = getQuote();
-  $('qBase').textContent = naira(q.base);
-  $('qWeight').textContent = q.extra ? naira(q.extra) : 'Included';
-  $('qTotal').textContent = naira(q.total);
-}
-['bScope', 'bWeight'].forEach(id => $(id).addEventListener('change', renderQuote));
-renderQuote();
-
-function newTrackingId() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const r = crypto.getRandomValues(new Uint8Array(8));
-  return 'ABN-' + Array.from(r, b => chars[b % chars.length]).join('');
-}
-
-function showDone(msg, id, showPay) {
-  $('bookMsg').textContent = msg;
-  $('bookId').textContent = id;
-  $('payRetry').style.display = showPay ? 'inline-flex' : 'none';
-  $('bookDone').style.display = 'block';
-}
-
-function openPaystack(trackingId, email, amount) {
-  const handler = PaystackPop.setup({
-    key: PAYSTACK_KEY,
-    email,
-    amount: amount * 100, // kobo
-    currency: 'NGN',
-    ref: trackingId + '-' + Date.now(),
-    metadata: { trackingId },
-    callback: function (res) {
-      showDone('Payment received. Your booking is confirmed. Save your tracking number:', trackingId, false);
-    },
-    onClose: function () {
-      showDone('Payment not completed. Your booking is saved, but it is only confirmed once paid.', trackingId, true);
-      $('payRetry').onclick = () => openPaystack(trackingId, email, amount);
+    function getQuote() {
+      const base = PRICES[$('bScope').value], extra = WEIGHT[$('bWeight').value];
+      return { base, extra, total: base + extra };
     }
-  });
-  handler.openIframe();
-}
+    function renderQuote() {
+      const q = getQuote();
+      $('qBase').textContent = naira(q.base);
+      $('qWeight').textContent = q.extra ? naira(q.extra) : 'Included';
+      $('qTotal').textContent = naira(q.total);
+    }
+    ['bScope', 'bWeight'].forEach(id => $(id).addEventListener('change', renderQuote));
+    renderQuote();
 
-$('goTrack').addEventListener('click', () => {
-  $('trackingId').value = $('bookId').textContent;
-  navigateTo('track');
-});
+    function newTrackingId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const r = crypto.getRandomValues(new Uint8Array(8));
+      return 'ABN-' + Array.from(r, b => chars[b % chars.length]).join('');
+    }
 
-$('bookForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = $('bookBtn'), label = btn.innerHTML;
-  btn.disabled = true; btn.innerHTML = 'Saving booking...';
-  const q = getQuote(), trackingId = newTrackingId(), scope = $('bScope').value;
-  try {
-    await addDoc(collection(db, 'shipments'), {
-      trackingId,
-      pickup: $('bPickup').value.trim(),
-      dropoff: $('bDropoff').value.trim(),
-      shippingMethod: scope === 'local' ? 'bike' : 'truck',
-      status: 'pending',
-      paymentStatus: 'awaiting_payment',
-      amount: q.total,
-      senderName: $('bSender').value.trim(),
-      senderPhone: $('bSenderPhone').value.trim(),
-      senderEmail: $('bEmail').value.trim(),
-      receiverName: $('bReceiver').value.trim(),
-      receiverPhone: $('bReceiverPhone').value.trim(),
-      parcelSize: $('bWeight').value,
-      description: $('bDesc').value.trim(),
-      estDelivery: 'Pending confirmation',
-      createdAt: serverTimestamp()
+    function showDone(msg, id, showPay) {
+      $('bookMsg').textContent = msg;
+      $('bookId').textContent = id;
+      $('payRetry').style.display = showPay ? 'inline-flex' : 'none';
+      $('bookDone').style.display = 'block';
+    }
+
+    function openPaystack(trackingId, email, amount) {
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_KEY,
+        email,
+        amount: amount * 100, // kobo
+        currency: 'NGN',
+        ref: trackingId + '-' + Date.now(),
+        metadata: { trackingId },
+        callback: function (res) {
+          showDone('Payment received. Your booking is confirmed. Save your tracking number:', trackingId, false);
+        },
+        onClose: function () {
+          showDone('Payment not completed. Your booking is saved, but it is only confirmed once paid.', trackingId, true);
+          $('payRetry').onclick = () => openPaystack(trackingId, email, amount);
+        }
+      });
+      handler.openIframe();
+    }
+
+    $('goTrack').addEventListener('click', () => {
+      $('trackingId').value = $('bookId').textContent;
+      navigateTo('track');
     });
-    showDone('Booking saved. Complete payment to confirm.', trackingId, false);
-    openPaystack(trackingId, $('bEmail').value.trim(), q.total);
-  } catch (err) {
-    console.error(err);
-    alert('Could not save your booking. Please try again or contact us on WhatsApp.');
-  } finally {
-    btn.disabled = false; btn.innerHTML = label;
-  }
-});
+
+    $('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('bookBtn'), label = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = 'Saving booking...';
+      const q = getQuote(), trackingId = newTrackingId(), scope = $('bScope').value;
+      try {
+        await addDoc(collection(db, 'shipments'), {
+          trackingId,
+          pickup: $('bPickup').value.trim(),
+          dropoff: $('bDropoff').value.trim(),
+          shippingMethod: scope === 'local' ? 'bike' : 'truck',
+          status: 'pending',
+          paymentStatus: 'awaiting_payment',
+          amount: q.total,
+          senderName: $('bSender').value.trim(),
+          senderPhone: $('bSenderPhone').value.trim(),
+          senderEmail: $('bEmail').value.trim(),
+          receiverName: $('bReceiver').value.trim(),
+          receiverPhone: $('bReceiverPhone').value.trim(),
+          parcelSize: $('bWeight').value,
+          description: $('bDesc').value.trim(),
+          estDelivery: 'Pending confirmation',
+          createdAt: serverTimestamp()
+        });
+        showDone('Booking saved. Complete payment to confirm.', trackingId, false);
+        openPaystack(trackingId, $('bEmail').value.trim(), q.total);
+      } catch (err) {
+        console.error(err);
+        alert('Could not save your booking. Please try again or contact us on WhatsApp.');
+      } finally {
+        btn.disabled = false; btn.innerHTML = label;
+      }
+    });
 
     function renderTimeline(normalizedStatus) {
       const steps = [
@@ -836,25 +842,85 @@ $('bookForm').addEventListener('submit', async (e) => {
       window.navigateTo(initialHash);
     });
   </script>
+
+  <!-- UPDATED SERVICE WORKER & INSTALL SCRIPT -->
   <script>
+    // 1. Service Worker Registration with better error handling
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW failed', e)));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(reg => {
+            console.log('✅ Service Worker registered:', reg.scope);
+            // Check for updates periodically
+            setInterval(() => {
+              reg.update();
+            }, 60 * 60 * 1000); // Check every hour
+          })
+          .catch(err => {
+            console.error('❌ Service Worker registration failed:', err);
+          });
+      });
     }
+
+    // 2. PWA Install Logic
     let installEvt;
     const ib = document.getElementById('installBtn');
-    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    if (!standalone) ib.classList.add('show');
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+    
+    // Robust iOS/iPadOS detection (includes modern iPad Pro which reports as MacIntel)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (isStandalone) {
+      ib.style.display = 'none'; // Hide button if already installed
+    } else if (isIOS) {
+      // On iOS/iPad, change the button to be an "Instructions" button
+      ib.textContent = 'ℹ️ How to Install on iPad';
+      ib.classList.add('show');
+    } else {
+      // On Android/Windows/Mac, listen for the native prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        console.log('✅ Install prompt available');
+        e.preventDefault();
+        installEvt = e;
+        ib.classList.add('show');
+      });
+    }
+
     ib.addEventListener('click', async () => {
-      if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; return; }
-      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      alert(ios ? 'To install: tap the Share button in Safari, then "Add to Home Screen".'
-                : 'To install: use the install icon in the address bar, or open the browser menu (⋮) and choose "Install ABN Logistics" / "Add to Home screen".');
+      if (isIOS) {
+        // Specific, clear instructions for iPad/Safari users
+        alert('To install ABN Logistics on your iPad:\n\n1. Make sure you are using the Safari browser.\n2. Tap the "Share" icon (square with an upward arrow) at the top of the screen.\n3. Scroll down the menu and tap "Add to Home Screen".\n4. Tap "Add" in the top right corner.');
+        return;
+      }
+
+      if (installEvt) {
+        installEvt.prompt();
+        const { outcome } = await installEvt.userChoice;
+        if (outcome === 'accepted') {
+          installEvt = null;
+          ib.classList.remove('show');
+        }
+        return;
+      }
+      
+      // Fallback for Android/Windows if prompt didn't fire
+      alert('Install prompt is not available. Ensure you are using HTTPS (not http://) and that your manifest.json is valid.');
     });
-    window.addEventListener('appinstalled', () => ib.classList.remove('show'));
+
+    window.addEventListener('appinstalled', () => {
+      console.log('✅ PWA installed!');
+      ib.classList.remove('show');
+      installEvt = null;
+    });
+
+    // 3. Offline Bar Logic
     const ob = document.getElementById('offlineBar');
     const syncNet = () => ob.classList.toggle('show', !navigator.onLine);
-    window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet); syncNet();
+    window.addEventListener('online', syncNet); 
+    window.addEventListener('offline', syncNet); 
+    syncNet();
   </script>
 </body>
 </html>
