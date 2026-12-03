@@ -1,0 +1,48 @@
+{
+  "name": "ABN Logistics",
+  "short_name": "ABN Logistics",
+  "description": "Book deliveries, pay online and track your parcels across Nigeria.",
+  "start_url": "./abn-logistics.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "lang": "en-NG",
+  "categories": [
+    "business",
+    "shopping",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book a Delivery",
+      "url": "./abn-logistics.html#book"
+    },
+    {
+      "name": "Track Shipment",
+      "url": "./abn-logistics.html#track"
+    }
+  ],
+  "id": "./abn-logistics.html"
+}

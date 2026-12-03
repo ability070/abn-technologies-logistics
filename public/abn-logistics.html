@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#050814">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ABN Logistics">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/x-icon" href="images/favicon.ico">
   <title>ABN Logistics | Smart Logistics & Reliable Delivery in Nigeria</title>
@@ -10,6 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
   <style>
     :root { --navy-950: #050814; --navy-900: #0a0f1c; --navy-800: #111827; --navy-700: #1f2937; --electric-400: #22d3ee; --electric-500: #0ea5e9; --electric-600: #0284c7; --white: #ffffff; --gray-200: #e5e7eb; --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280; --gray-600: #4b5563; --success: #22c55e; --warning: #f59e0b; --delayed: #a855f7; --font-sans: 'Inter', system-ui, sans-serif; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -144,11 +154,27 @@
     .map-container { padding: 0; border-radius: 20px; overflow: hidden; min-height: 450px; background: rgba(17, 24, 39, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); }
     .dark-map { width: 100%; height: 100%; min-height: 450px; border: 0; filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
 
+.book-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.quote { position: sticky; top: 6rem; padding: 1.75rem; border-radius: 16px; }
+.quote-row { display: flex; justify-content: space-between; padding: .5rem 0; color: var(--gray-400); font-size: .95rem; }
+.quote-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem; margin-top: .5rem; border-top: 1px solid rgba(255,255,255,.1); font-weight: 700; }
+.quote-total span:last-child { font-size: 1.75rem; font-weight: 800; color: var(--electric-400); }
+select.form-input option { background: var(--navy-800); }
+@media (max-width: 900px) { .book-grid { grid-template-columns: 1fr; } .quote { position: static; } .form-row { grid-template-columns: 1fr; } }
+
+    .install-btn { position: fixed; bottom: 2rem; left: 2rem; z-index: 999; display: none; align-items: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: 9999px; background: linear-gradient(135deg, var(--electric-500), var(--electric-600)); color: #fff; font-weight: 600; font-size: .9rem; box-shadow: 0 10px 30px -8px rgba(14,165,233,.6); }
+    .install-btn.show { display: inline-flex; }
+    .offline-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1100; display: none; padding: .5rem 1rem; text-align: center; font-size: .85rem; font-weight: 600; background: var(--warning); color: #1f1300; }
+    .offline-bar.show { display: block; }
+    @media (display-mode: standalone) { .navbar { padding-top: calc(1rem + env(safe-area-inset-top, 0px)); } .install-btn { display: none !important; } }
+
     @media (max-width: 1024px) { .hero-grid { grid-template-columns: 1fr; gap: 3rem; } .hero-visual { height: 500px; max-width: 600px; margin: 0 auto; } .footer-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 768px) { .nav-links { position: fixed; top: 0; right: -100%; width: 85%; height: 100vh; background: var(--navy-900); flex-direction: column; padding: 6rem 2rem 2rem; transition: right 0.3s ease; border-left: 1px solid rgba(255,255,255,0.1); z-index: 999; align-items: flex-start; gap: 1.5rem; } .nav-links.active { right: 0; } .mobile-menu-btn { display: block; z-index: 1001; } .hero { padding-top: 6rem; } .hero h1 { font-size: 2.5rem; } .hero-visual { height: 450px; } .fc-tracking { left: 0; } .fc-delivery { right: 0; } .thumb-grid { display: none; } .footer-grid { grid-template-columns: 1fr; gap: 2rem; } .hero-trust { gap: 1rem; } }
   </style>
 </head>
 <body>
+  <div id="offlineBar" class="offline-bar">You are offline. Booking, payment and tracking need an internet connection.</div>
   <nav class="navbar">
     <div class="container nav-container">
       <div class="logo" onclick="navigateTo('home')">
@@ -162,6 +188,7 @@
         <a onclick="navigateTo('home')" class="active">Home</a>
         <a onclick="navigateTo('about')">About</a>
         <a onclick="navigateTo('services')">Services</a>
+        <a onclick="navigateTo('book')">Book</a>
         <a onclick="navigateTo('track')">Track</a>
         <a onclick="navigateTo('contact')">Contact</a>
       </div>
@@ -183,6 +210,7 @@
               </h1>
               <p class="hero-subtitle">ABN Logistics delivers smarter logistics solutions for individuals, businesses and organizations across Nigeria — combining reliable delivery services with modern technology.</p>
               <div class="hero-cta">
+                <button class="btn-primary" onclick="navigateTo('book')">Book a Delivery<i data-lucide="arrow-right" style="width:18px;height:18px;"></i></button>
                 <button class="btn-primary" onclick="navigateTo('track')">Track Your Shipment<i data-lucide="arrow-right" style="width:18px;height:18px;"></i></button>
               </div>
               <div class="hero-trust">
@@ -274,6 +302,52 @@
         </div>
       </div>
     </section>
+
+<section id="book" class="page-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Book a <span class="text-gradient">Delivery</span></h2>
+      <p>Fill in the details, pay securely online, and get a tracking number instantly.</p>
+    </div>
+    <div class="book-grid">
+      <form id="bookForm" class="glass card">
+        <div class="form-row">
+          <div class="form-group"><label>Your name</label><input class="form-input" id="bSender" required></div>
+          <div class="form-group"><label>Your phone</label><input class="form-input" id="bSenderPhone" type="tel" required></div>
+        </div>
+        <div class="form-group"><label>Your email (for payment receipt)</label><input class="form-input" id="bEmail" type="email" required></div>
+        <div class="form-group"><label>Pickup address</label><input class="form-input" id="bPickup" required></div>
+        <div class="form-group"><label>Delivery address</label><input class="form-input" id="bDropoff" required></div>
+        <div class="form-row">
+          <div class="form-group"><label>Receiver's name</label><input class="form-input" id="bReceiver" required></div>
+          <div class="form-group"><label>Receiver's phone</label><input class="form-input" id="bReceiverPhone" type="tel" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Delivery type</label>
+            <select class="form-input" id="bScope"><option value="local">Local (within city, bike)</option><option value="intercity">Intercity (truck)</option></select></div>
+          <div class="form-group"><label>Parcel size</label>
+            <select class="form-input" id="bWeight"><option value="light">Small (up to 5kg)</option><option value="medium">Medium (up to 20kg)</option><option value="heavy">Large (up to 50kg)</option></select></div>
+        </div>
+        <div class="form-group"><label>What are you sending?</label><textarea class="form-input" id="bDesc" rows="2" required></textarea></div>
+        <button type="submit" id="bookBtn" class="btn-primary" style="width:100%;justify-content:center;">Book & Pay</button>
+      </form>
+      <aside>
+        <div class="glass quote">
+          <h3 style="margin-bottom:1rem;">Price Summary</h3>
+          <div class="quote-row"><span>Delivery</span><span id="qBase"></span></div>
+          <div class="quote-row"><span>Size surcharge</span><span id="qWeight"></span></div>
+          <div class="quote-total"><span>Total</span><span id="qTotal"></span></div>
+        </div>
+        <div id="bookDone" class="glass quote" style="display:none;margin-top:1rem;position:static;">
+          <p id="bookMsg" style="margin-bottom:.75rem;"></p>
+          <p style="font-size:1.4rem;font-weight:800;color:var(--electric-400);" id="bookId"></p>
+          <button id="payRetry" class="btn-primary" style="display:none;margin-top:1rem;">Pay now</button>
+          <button id="goTrack" class="btn-secondary" style="margin-top:1rem;">Track this parcel</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
 
     <section id="track" class="page-section">
       <div class="container" style="max-width: 800px;">
@@ -431,6 +505,7 @@
             <li><a onclick="navigateTo('home')">Home</a></li>
             <li><a onclick="navigateTo('about')">About Us</a></li>
             <li><a onclick="navigateTo('services')">Services</a></li>
+            <li><a onclick="navigateTo('book')">Book a Delivery</a></li>
             <li><a onclick="navigateTo('contact')">Contact</a></li>
           </ul>
         </div>
@@ -459,13 +534,15 @@
     </div>
   </footer>
 
+  <button id="installBtn" class="install-btn" aria-label="Install ABN Logistics app">Install App</button>
+
   <a href="#" id="whatsappBtn" target="_blank" class="whatsapp-btn animate-float" aria-label="Chat on WhatsApp">
     <i data-lucide="message-circle" style="width: 28px; height: 28px;"></i>
   </a>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtsaTELuDiORmcKq7TALhYjBBUr4ec_xQ",
@@ -478,6 +555,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    const TRACK_URL = 'https://REGION-PROJECT.cloudfunctions.net/trackShipment'; // replace after deploy
 
     const config = {
       phone: "+2349152004538",
@@ -535,12 +614,11 @@
         btn.disabled = true;
 
         try {
-          const q = query(collection(db, "shipments"), where("trackingId", "==", trackingId));
-          const querySnapshot = await getDocs(q);
+          const resp = await fetch(TRACK_URL + '?id=' + encodeURIComponent(trackingId));
+          const data = resp.ok ? await resp.json() : null;
           
-          if (!querySnapshot.empty) {
-            const doc = querySnapshot.docs[0];
-            const shipment = { id: doc.id, ...doc.data() };
+          if (data && data.shipment) {
+            const shipment = data.shipment;
             
             document.getElementById('displayTrackingId').textContent = shipment.trackingId;
             document.getElementById('displayRoute').textContent = `${shipment.pickup} → ${shipment.dropoff}`;
@@ -607,6 +685,97 @@
       });
     }
 
+// ---- Booking + Paystack ----
+const PAYSTACK_KEY = 'pk_test_REPLACE_ME';          // your Paystack public key
+const PRICES = { local: 2500, intercity: 9000 };    // ₦, edit to your rates
+const WEIGHT = { light: 0, medium: 1500, heavy: 4000 };
+const naira = n => '₦' + n.toLocaleString('en-NG');
+const $ = id => document.getElementById(id);
+
+function getQuote() {
+  const base = PRICES[$('bScope').value], extra = WEIGHT[$('bWeight').value];
+  return { base, extra, total: base + extra };
+}
+function renderQuote() {
+  const q = getQuote();
+  $('qBase').textContent = naira(q.base);
+  $('qWeight').textContent = q.extra ? naira(q.extra) : 'Included';
+  $('qTotal').textContent = naira(q.total);
+}
+['bScope', 'bWeight'].forEach(id => $(id).addEventListener('change', renderQuote));
+renderQuote();
+
+function newTrackingId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const r = crypto.getRandomValues(new Uint8Array(8));
+  return 'ABN-' + Array.from(r, b => chars[b % chars.length]).join('');
+}
+
+function showDone(msg, id, showPay) {
+  $('bookMsg').textContent = msg;
+  $('bookId').textContent = id;
+  $('payRetry').style.display = showPay ? 'inline-flex' : 'none';
+  $('bookDone').style.display = 'block';
+}
+
+function openPaystack(trackingId, email, amount) {
+  const handler = PaystackPop.setup({
+    key: PAYSTACK_KEY,
+    email,
+    amount: amount * 100, // kobo
+    currency: 'NGN',
+    ref: trackingId + '-' + Date.now(),
+    metadata: { trackingId },
+    callback: function (res) {
+      showDone('Payment received. Your booking is confirmed. Save your tracking number:', trackingId, false);
+    },
+    onClose: function () {
+      showDone('Payment not completed. Your booking is saved, but it is only confirmed once paid.', trackingId, true);
+      $('payRetry').onclick = () => openPaystack(trackingId, email, amount);
+    }
+  });
+  handler.openIframe();
+}
+
+$('goTrack').addEventListener('click', () => {
+  $('trackingId').value = $('bookId').textContent;
+  navigateTo('track');
+});
+
+$('bookForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('bookBtn'), label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = 'Saving booking...';
+  const q = getQuote(), trackingId = newTrackingId(), scope = $('bScope').value;
+  try {
+    await addDoc(collection(db, 'shipments'), {
+      trackingId,
+      pickup: $('bPickup').value.trim(),
+      dropoff: $('bDropoff').value.trim(),
+      shippingMethod: scope === 'local' ? 'bike' : 'truck',
+      status: 'pending',
+      paymentStatus: 'awaiting_payment',
+      amount: q.total,
+      senderName: $('bSender').value.trim(),
+      senderPhone: $('bSenderPhone').value.trim(),
+      senderEmail: $('bEmail').value.trim(),
+      receiverName: $('bReceiver').value.trim(),
+      receiverPhone: $('bReceiverPhone').value.trim(),
+      parcelSize: $('bWeight').value,
+      description: $('bDesc').value.trim(),
+      estDelivery: 'Pending confirmation',
+      createdAt: serverTimestamp()
+    });
+    showDone('Booking saved. Complete payment to confirm.', trackingId, false);
+    openPaystack(trackingId, $('bEmail').value.trim(), q.total);
+  } catch (err) {
+    console.error(err);
+    alert('Could not save your booking. Please try again or contact us on WhatsApp.');
+  } finally {
+    btn.disabled = false; btn.innerHTML = label;
+  }
+});
+
     function renderTimeline(normalizedStatus) {
       const steps = [
         { title: 'Order Received', desc: 'Shipment registered in system' },
@@ -666,6 +835,26 @@
       const initialHash = window.location.hash.replace('#', '') || 'home';
       window.navigateTo(initialHash);
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW failed', e)));
+    }
+    let installEvt;
+    const ib = document.getElementById('installBtn');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!standalone) ib.classList.add('show');
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+    ib.addEventListener('click', async () => {
+      if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; return; }
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(ios ? 'To install: tap the Share button in Safari, then "Add to Home Screen".'
+                : 'To install: use the install icon in the address bar, or open the browser menu (⋮) and choose "Install ABN Logistics" / "Add to Home screen".');
+    });
+    window.addEventListener('appinstalled', () => ib.classList.remove('show'));
+    const ob = document.getElementById('offlineBar');
+    const syncNet = () => ob.classList.toggle('show', !navigator.onLine);
+    window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet); syncNet();
   </script>
 </body>
 </html>
