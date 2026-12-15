@@ -168,11 +168,11 @@
                 <p style="text-align: center; color: var(--gray); margin-bottom: 20px;">Access your Cyber Security classroom</p>
                 <div class="form-group">
                     <label>Email Address</label>
-                    <input type="email" id="login-email" class="form-control" placeholder="student@example.com">
+                    <input type="email" id="login-email" class="form-control" placeholder="student@example.com" autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" onkeypress="if(event.key === 'Enter') handleAuth()">
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" autocomplete="current-password" onkeypress="if(event.key === 'Enter') handleAuth()">
                 </div>
                 <button class="btn" id="auth-btn" onclick="handleAuth()">Login to Classroom</button>
                 <div class="auth-toggle">
@@ -251,7 +251,7 @@
                     <div class="external-link-box">
                         <h3>📖 Launch External Classroom</h3>
                         <p>Open today's curated cybersecurity lesson.</p>
-                        <a id="external-lesson-link" href="#" target="_blank" class="btn btn-success" style="max-width: 300px; display: inline-block; margin-top: 0;">Open Today's Lesson ↗</a>
+                        <a id="external-lesson-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="max-width: 300px; display: inline-block; margin-top: 0;">Open Today's Lesson ↗</a>
                     </div>
                     <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px; margin: 20px 0;">
                         <p style="color: #166534; font-weight: 600;">✅ Pass both objective questions AND the practical documentation/coding challenge to unlock tomorrow's module.</p>
@@ -401,7 +401,7 @@
                         </div>
                     </div>
 
-                    <div class="cert-bottom">Verify this certificate at <span>abnwebtech.online/verify</span></div>
+                    <div class="cert-bottom">Verify this certificate at <span>www.abnwebtech.online/verify.html</span></div>
                 </div>
             </div>
             <div class="cert-actions">
@@ -421,7 +421,7 @@
                     <p style="text-align: center; color: var(--gray);">Loading messages...</p>
                 </div>
                 <div style="display: flex; gap: 10px;">
-                    <input type="text" id="chat-input" class="form-control" placeholder="Type your message here..." style="flex: 1; margin-top: 0;" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                    <input type="text" id="chat-input" class="form-control" maxlength="500" placeholder="Type your message here..." style="flex: 1; margin-top: 0;" onkeypress="if(event.key === 'Enter') sendChatMessage()">
                     <button class="btn" style="width: auto; margin-top: 0;" onclick="sendChatMessage()">Send</button>
                 </div>
             </div>
@@ -430,11 +430,8 @@
 
     <script>
         // ======================================================================
-        // ⚠️ IMPORTANT: NEW FIREBASE CONFIGURATION FOR CYBER SECURITY
-        // To completely separate this from "Master Web Development", you MUST 
-        // create a NEW Firebase project in the Firebase Console and paste its 
-        // credentials below. This guarantees separate logins, separate databases, 
-        // and zero progress overlap between the two courses.
+        // Separate Firebase project for Cyber Security: separate logins, separate
+        // database, zero progress overlap with the Web Development course.
         // ======================================================================
         const cyberFirebaseConfig = {
             apiKey: "AIzaSyCJSYKcKfpL-h9P1jZxQPck9q-ly1RgERQ",
@@ -451,6 +448,10 @@
         const cyberAuth = cyberApp.auth();
         const cyberDb = cyberApp.firestore();
 
+        // Official certificate verification address (the QR code opens this page automatically)
+        const VERIFY_BASE_URL = 'https://www.abnwebtech.online/verify.html';
+        const COURSE_NAME = 'Introduction to Cyber Security';
+
         cyberAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION)
           .then(() => console.log("✅ Cyber Security Session persistence set."))
           .catch((error) => console.error("Error setting persistence:", error));
@@ -458,6 +459,7 @@
         let currentUserData = null;
         let isLoginMode = true;
         let chatUnsubscribe = null;
+        let lastChatSent = 0;
         const curriculum = {};
         
         const networkTopics = ["Introduction to Cybersecurity & CIA Triad", "Network Protocols (TCP/IP, UDP, HTTP, HTTPS)", "OSI Model and Security", "Firewalls and Packet Filtering", "Intrusion Detection and Prevention Systems (IDS/IPS)", "VPNs and Secure Remote Access", "Wireless Network Security (WPA2/WPA3)", "DNS Security and DNSSEC", "Network Segmentation and VLANs", "Secure Network Architecture (DMZ, Zero Trust)", "Port Scanning and Network Mapping", "Man-in-the-Middle (MitM) Attacks", "Denial of Service (DoS) and DDoS Mitigation", "Network Monitoring and Log Analysis", "Network Security Policies and Compliance"];
@@ -758,6 +760,14 @@
             return String(email || '').trim().toLowerCase();
         }
 
+        // Cryptographically random, unguessable code (used for certificate IDs)
+        function randomCode(len) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            const bytes = new Uint8Array(len);
+            crypto.getRandomValues(bytes);
+            return Array.from(bytes, b => chars[b % chars.length]).join('');
+        }
+
         function showOverlay(msg) {
             const o = document.getElementById('loading-overlay');
             o.textContent = msg;
@@ -770,7 +780,7 @@
 
         cyberAuth.onAuthStateChanged(async (user) => {
             if (user) {
-                console.log("✅ User is currently logged in as:", user.email);
+                console.log("✅ User is currently logged in.");
                 showOverlay('Checking your account...');
                 await fetchUserData(user.uid);
                 hideOverlay();
@@ -835,7 +845,7 @@
                             const ref = pay.data().reference || null;
                             await userRef.set({ hasPaid: true, paymentRef: ref }, { merge: true });
                             data = { ...data, hasPaid: true, paymentRef: ref };
-                            console.log('✅ Payment record found for', email, '- account unlocked.');
+                            console.log('✅ Payment record found - account unlocked.');
                         }
                     } catch (payErr) {
                         console.warn('Payment lookup failed:', payErr);
@@ -919,7 +929,7 @@
                 let handler = PaystackPop.setup({
                     key: 'pk_live_e8b893fa426ea57e8090d77b75bc4430cd88c4b9', 
                     email: email, amount: 5000 * 100, currency: 'NGN',
-                    ref: 'ABN_CYBER_' + Math.floor((Math.random() * 1000000000) + 1),
+                    ref: 'ABN_CYBER_' + randomCode(12),
                     callback: function(response) {
                         recordPayment(email, response.reference);
                     },
@@ -1104,6 +1114,13 @@
             const resultBox = document.getElementById('final-result');
             if (!code.trim()) { alert('Please write your submission before submitting.'); return; }
 
+            // Never issue a second certificate to someone who already has one
+            if (currentUserData && currentUserData.certId) {
+                renderCertificate();
+                showView('view-certificate');
+                return;
+            }
+
             const order = ["network", "vuln", "secure", "hacking"];
             let total = 0, missingTotal = 0, details = '';
             order.forEach(cat => {
@@ -1122,8 +1139,9 @@
             }
 
             resultBox.innerHTML = '';
-            const certId = 'ABN-CYBER-' + Math.random().toString(36).substr(2, 9).toUpperCase();
-            await updateUserData({ currentDay: 61, certId: certId, certDate: new Date().toISOString() });
+            const certId = 'ABN-CYBER-' + randomCode(9);
+            const saved = await updateUserData({ currentDay: 61, certId: certId, certDate: new Date().toISOString() });
+            if (!saved) return;
             renderCertificate();
             showView('view-certificate');
         }
@@ -1138,7 +1156,8 @@
             document.getElementById('cert-date').textContent = awardDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
             document.getElementById('cert-id').textContent = 'ID: ' + certId;
 
-            const verifyUrl = `https://abnwebtech.online/verify?id=${encodeURIComponent(certId)}&student=${encodeURIComponent(formattedName)}`;
+            // Scanning the QR code opens www.abnwebtech.online/verify.html and verifies automatically
+            const verifyUrl = `${VERIFY_BASE_URL}?id=${encodeURIComponent(certId)}`;
             const box = document.getElementById('qrcode');
             box.innerHTML = '';
             try {
@@ -1146,7 +1165,25 @@
                 new QRCode(box, { text: verifyUrl, width: 256, height: 256, colorDark: '#1e293b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
             } catch (err) {
                 console.error('QR code error:', err);
-                box.innerHTML = '<span class="qr-fallback">abnwebtech.online/verify</span>';
+                box.innerHTML = '<span class="qr-fallback">www.abnwebtech.online/verify.html</span>';
+            }
+
+            // Save a public record (name, course, ID only) so the verify page can confirm it
+            if (currentUserData.certId) {
+                (async () => {
+                    try {
+                        const ref = cyberDb.collection('certificates').doc(certId);
+                        const existing = await ref.get();
+                        if (!existing.exists) {
+                            await ref.set({
+                                certId: certId,
+                                name: formattedName,
+                                course: COURSE_NAME,
+                                issuedAt: awardDate.toISOString()
+                            });
+                        }
+                    } catch (e) { console.warn('Could not save public certificate record:', e); }
+                })();
             }
         }
 
@@ -1170,21 +1207,34 @@
                     chatContainer.appendChild(msgDiv);
                 });
                 chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, (err) => {
+                console.error('Chat error:', err);
+                chatContainer.innerHTML = '<p style="text-align: center; color: var(--gray);">Chat is unavailable right now.</p>';
             });
         }
 
         async function sendChatMessage() {
             const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text || !cyberAuth.currentUser) return;
+            const text = input.value.trim().slice(0, 500);
+            if (!text || !cyberAuth.currentUser || !currentUserData) return;
 
-            await cyberDb.collection('chats').add({
-                text: text,
-                userName: currentUserData.name || 'Student',
-                userId: cyberAuth.currentUser.uid,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            });
-            input.value = '';
+            // Simple anti-spam: one message every 2 seconds
+            const now = Date.now();
+            if (now - lastChatSent < 2000) return;
+            lastChatSent = now;
+
+            try {
+                await cyberDb.collection('chats').add({
+                    text: text,
+                    userName: String(currentUserData.name || 'Student').slice(0, 40),
+                    userId: cyberAuth.currentUser.uid,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                input.value = '';
+            } catch (err) {
+                console.error('Could not send message:', err);
+                alert('Message could not be sent. Please try again.');
+            }
         }
     </script>
     

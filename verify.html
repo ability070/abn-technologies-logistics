@@ -4,8 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Certificate Verification | ABN Technologies</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/x-icon" href="images/favicon.ico"> 
+    <meta name="referrer" content="no-referrer">
+    <script>
+        // Always land on the official address, keeping ?id=... from the QR code
+        if (location.hostname === 'abnwebtech.online') {
+            location.replace('https://www.abnwebtech.online' + location.pathname + location.search + location.hash);
+        }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -14,7 +21,7 @@
     <style>
         :root {
             --primary: #2563eb; --dark: #1e293b; --light: #f8fafc; --gray: #64748b;
-            --success: #10b981; --danger: #ef4444;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
             --bg-color: #f8fafc; --card-bg: #ffffff; --text-color: #1e293b;
             --header-bg: #ffffff; --border-color: #e2e8f0;
         }
@@ -24,7 +31,7 @@
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
-        
+
         header { background: var(--header-bg); box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 15px 0; }
         .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
         .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-color); }
@@ -32,7 +39,7 @@
         .logo-text { font-size: 1.3rem; font-weight: 700; }
 
         main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
-        
+
         .verify-card {
             background: var(--card-bg);
             border-radius: 16px;
@@ -58,7 +65,7 @@
             text-align: left;
             border: 1px solid var(--border-color);
         }
-        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color); gap: 15px; }
         .detail-row:last-child { border-bottom: none; }
         .detail-label { font-weight: 600; color: var(--gray); }
         .detail-value { font-weight: 700; color: var(--text-color); text-align: right; }
@@ -68,6 +75,19 @@
             border-radius: 8px; transition: 0.3s; font-weight: bold; text-decoration: none; margin-top: 20px;
         }
         .btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+
+        .cert-input {
+            width: 100%; padding: 14px 16px; font-size: 1.05rem;
+            font-family: 'Courier New', monospace; text-align: center;
+            border: 2px solid var(--border-color); border-radius: 8px;
+            background: var(--bg-color); color: var(--text-color); outline: none;
+        }
+        .cert-input:focus { border-color: var(--primary); }
+        .back-link {
+            display: block; margin: 15px auto 0; color: var(--primary); cursor: pointer;
+            background: none; border: none; font-size: 0.95rem;
+        }
+        .back-link:hover { text-decoration: underline; }
 
         .loader {
             border: 4px solid var(--border-color);
@@ -81,12 +101,10 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         footer { background: var(--dark); color: #94a3b8; text-align: center; padding: 20px; font-size: 0.9rem; }
-        
-        /* Status Colors */
-        .verified .status-icon { color: var(--success); }
-        .verified .status-title { color: var(--success); }
-        .invalid .status-icon { color: var(--danger); }
-        .invalid .status-title { color: var(--danger); }
+
+        .verified .status-icon, .verified .status-title { color: var(--success); }
+        .invalid .status-icon, .invalid .status-title { color: var(--danger); }
+        .errorstate .status-icon, .errorstate .status-title { color: var(--warning); }
 
         @media (max-width: 600px) {
             .verify-card { padding: 25px; }
@@ -99,8 +117,8 @@
 
     <header>
         <div class="container">
-            <a href="index.html" class="logo-container">
-                <img src="favicon.svg" alt="ABN Logo" class="logo-img">
+            <a href="/index.html" class="logo-container">
+                <img src="/favicon.svg" alt="ABN Logo" class="logo-img">
                 <span class="logo-text">ABN Technologies</span>
             </a>
         </div>
@@ -109,18 +127,29 @@
     <main>
         <div class="container">
             <div class="verify-card" id="verify-card">
-                <!-- Loading State -->
-                <div id="loading-state">
+
+                <!-- Loading -->
+                <div id="loading-state" style="display: none;">
                     <div class="loader"></div>
                     <p style="color: var(--gray); margin-top: 15px;">Searching ABN Technologies Registry...</p>
                 </div>
 
-                <!-- Verified State -->
+                <!-- Input -->
+                <div id="input-state" style="display: none;">
+                    <div class="status-icon">🎓</div>
+                    <h2 class="status-title">Verify a Certificate</h2>
+                    <p class="status-message">Enter the Certificate ID printed on the certificate to check that it is genuine.</p>
+                    <form id="verify-form" autocomplete="off">
+                        <input type="text" id="cert-input" class="cert-input" placeholder="e.g. ABN-XXXXXXXXX" required>
+                        <button type="submit" class="btn" style="border: none; cursor: pointer; width: 100%;">Verify Certificate</button>
+                    </form>
+                </div>
+
+                <!-- Verified -->
                 <div id="verified-state" style="display: none;" class="verified">
                     <div class="status-icon">✅</div>
                     <h2 class="status-title">Certificate Verified Authentic</h2>
                     <p class="status-message">This certificate is genuine and was officially issued by ABN Technologies.</p>
-                    
                     <div class="cert-details">
                         <div class="detail-row">
                             <span class="detail-label">Student Name</span>
@@ -128,7 +157,6 @@
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Course Completed</span>
-                            <!-- UPDATED: Added ID so JavaScript can change this dynamically -->
                             <span class="detail-value" id="v-course">-</span>
                         </div>
                         <div class="detail-row">
@@ -140,10 +168,11 @@
                             <span class="detail-value">Ikechukwu Nwoke (CEO)</span>
                         </div>
                     </div>
-                    <a href="index.html" class="btn">Visit ABN Academy</a>
+                    <a href="/index.html" class="btn">Visit ABN Academy</a>
+                    <button type="button" class="back-link" onclick="resetToInput()">← Verify another certificate</button>
                 </div>
 
-                <!-- Invalid State -->
+                <!-- Invalid -->
                 <div id="invalid-state" style="display: none;" class="invalid">
                     <div class="status-icon">❌</div>
                     <h2 class="status-title">Certificate Invalid or Tampered</h2>
@@ -155,7 +184,18 @@
                         </div>
                     </div>
                     <a href="mailto:abnwebtech1@gmail.com" class="btn" style="background: var(--danger);">Report Fake Certificate</a>
+                    <button type="button" class="back-link" onclick="resetToInput()">← Verify another certificate</button>
                 </div>
+
+                <!-- Error (check could not be completed) -->
+                <div id="error-state" style="display: none;" class="errorstate">
+                    <div class="status-icon">⚠️</div>
+                    <h2 class="status-title">Could Not Complete Verification</h2>
+                    <p class="status-message" id="e-message">We were unable to reach the registry. This does not mean the certificate is fake. Please try again.</p>
+                    <button type="button" class="btn" style="border: none; cursor: pointer;" onclick="retryVerification()">Try again</button>
+                    <button type="button" class="back-link" onclick="resetToInput()">← Verify another certificate</button>
+                </div>
+
             </div>
         </div>
     </main>
@@ -167,93 +207,162 @@
     </footer>
 
     <script>
-        // ==========================================
-        // DUAL DATABASE CERTIFICATE VERIFICATION
-        // ==========================================
-        
-        // 1. Web Development Firebase Config
-        const webDevConfig = {
-            apiKey: "AIzaSyDQXRaJceFQRYf2oqhx7OvaOFtMCLoEwuw",
-            authDomain: "abn-academy.firebaseapp.com",
-            projectId: "abn-academy",
-            storageBucket: "abn-academy.firebasestorage.app",
-            messagingSenderId: "157217801362",
-            appId: "1:157217801362:web:dea3689762413042f0d24b"
-        };
-
-        // 2. Cyber Security Firebase Config 
-        // ⚠️ IMPORTANT: Replace these placeholder values with your NEW Cyber Security Firebase keys!
-        const cyberConfig = {
-            apiKey: "YOUR_NEW_CYBER_API_KEY",
-            authDomain: "your-new-cyber-project.firebaseapp.com",
-            projectId: "your-new-cyber-project",
-            storageBucket: "your-new-cyber-project.firebasestorage.app",
-            messagingSenderId: "YOUR_NEW_MESSAGING_SENDER_ID",
-            appId: "YOUR_NEW_APP_ID"
-        };
-
-        // Initialize both apps with unique names so they don't conflict
-        const webDevApp = firebase.initializeApp(webDevConfig, "web-dev-verify-app");
-        const cyberApp = firebase.initializeApp(cyberConfig, "cyber-verify-app");
-
-        const webDevDb = webDevApp.firestore();
-        const cyberDb = cyberApp.firestore();
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const certId = urlParams.get('id');
-
-            if (!certId) {
-                showInvalid("Missing ID");
-                return;
+        // ==========================================================
+        // CERTIFICATE SOURCES (both are searched at the same time)
+        // For each course, the page looks in:
+        //   1) the public "certificates" collection (document ID = certificate ID)
+        //   2) the "users" collection (field certId) as a fallback for older certificates
+        // ==========================================================
+        const SOURCES = [
+            {
+                key: "web-dev",
+                course: "Master Web Development",
+                config: {
+                    apiKey: "AIzaSyDQXRaJceFQRYf2oqhx7OvaOFtMCLoEwuw",
+                    authDomain: "abn-academy.firebaseapp.com",
+                    projectId: "abn-academy",
+                    storageBucket: "abn-academy.firebasestorage.app",
+                    messagingSenderId: "157217801362",
+                    appId: "1:157217801362:web:dea3689762413042f0d24b"
+                }
+            },
+            {
+                key: "cyber",
+                course: "Introduction to Cyber Security",
+                config: {
+                    apiKey: "AIzaSyCJSYKcKfpL-h9P1jZxQPck9q-ly1RgERQ",
+                    authDomain: "abn-cybersecurity-academy.firebaseapp.com",
+                    projectId: "abn-cybersecurity-academy",
+                    storageBucket: "abn-cybersecurity-academy.firebasestorage.app",
+                    messagingSenderId: "238976309798",
+                    appId: "1:238976309798:web:104636cf586a1e36ffe4e7"
+                }
             }
+        ];
 
+        SOURCES.forEach(src => {
             try {
-                // STEP 1: Check the Web Development Database
-                const webDevSnapshot = await webDevDb.collection('users').where('certId', '==', certId).get();
-                
-                if (!webDevSnapshot.empty) {
-                    // Found it! It's a Web Dev certificate
-                    showVerified(webDevSnapshot.docs[0].data(), "Master Web Development");
-                    return;
-                }
-
-                // STEP 2: If not found, check the Cyber Security Database
-                const cyberSnapshot = await cyberDb.collection('users').where('certId', '==', certId).get();
-                
-                if (!cyberSnapshot.empty) {
-                    // Found it! It's a Cyber Security certificate
-                    showVerified(cyberSnapshot.docs[0].data(), "Introduction to Cyber Security");
-                    return;
-                }
-
-                // STEP 3: If neither database has it, it's fake
-                showInvalid(certId);
-
-            } catch (error) {
-                console.error("Verification error:", error);
-                showInvalid(certId);
+                src.db = firebase.initializeApp(src.config, "verify-" + src.key).firestore();
+                src.ready = true;
+            } catch (e) {
+                console.error("Could not start " + src.key + ":", e);
+                src.ready = false;
             }
         });
 
-        function showVerified(userData, courseName) {
-            document.getElementById('loading-state').style.display = 'none';
-            document.getElementById('verified-state').style.display = 'block';
-            
-            // Capitalize first letter of name
-            const realName = userData.name.charAt(0).toUpperCase() + userData.name.slice(1);
-            
-            // Populate the dynamic fields
-            document.getElementById('v-student').textContent = realName;
-            document.getElementById('v-course').textContent = courseName; // This now changes based on the course!
-            document.getElementById('v-id').textContent = userData.certId;
+        let lastId = "";
+
+        function showOnly(id) {
+            ['loading-state', 'input-state', 'verified-state', 'invalid-state', 'error-state'].forEach(s => {
+                document.getElementById(s).style.display = (s === id) ? 'block' : 'none';
+            });
+        }
+
+        // Search one course's database.
+        // Returns { src, data } if found, null if searched fine but not found,
+        // and throws only if NOTHING could be searched (blocked or offline).
+        async function searchSource(src, certId) {
+            const variants = [...new Set([certId, certId.toUpperCase()])];
+            let searchedOk = false;
+            let lastError = null;
+
+            // 1) Public certificates collection (direct lookup by ID)
+            for (const value of variants) {
+                try {
+                    const doc = await src.db.collection('certificates').doc(value).get();
+                    searchedOk = true;
+                    if (doc.exists) return { src, data: doc.data() };
+                } catch (e) { lastError = e; }
+            }
+
+            // 2) Fallback: users collection (works only if your rules allow reads)
+            for (const value of variants) {
+                try {
+                    const snap = await src.db.collection('users').where('certId', '==', value).limit(1).get();
+                    searchedOk = true;
+                    if (!snap.empty) return { src, data: snap.docs[0].data() };
+                } catch (e) { lastError = e; }
+            }
+
+            if (!searchedOk && lastError) throw lastError;
+            return null;
+        }
+
+        async function verifyCertificate(rawId) {
+            const certId = (rawId || "").trim();
+            lastId = certId;
+            if (!certId) return showOnly('input-state');
+            showOnly('loading-state');
+
+            const active = SOURCES.filter(s => s.ready);
+            const results = await Promise.allSettled(active.map(s => searchSource(s, certId)));
+
+            // 1. Any match means the certificate is genuine
+            for (const r of results) {
+                if (r.status === 'fulfilled' && r.value) {
+                    return showVerified(r.value.data, r.value.src.course, certId);
+                }
+            }
+
+            // 2. No match, and a database could not be searched: do not call it fake
+            const failed = results.filter(r => r.status === 'rejected');
+            if (failed.length > 0) {
+                failed.forEach(f => console.error("Verification error:", f.reason));
+                const denied = failed.some(f => f.reason && f.reason.code === 'permission-denied');
+                return showError(denied
+                    ? "The registry refused the request (permission denied). The site owner needs to update the Firestore rules."
+                    : "We could not reach part of the registry, so we cannot confirm this certificate. This does not mean it is fake. Please try again.");
+            }
+
+            // 3. Every database was searched and none has the ID
+            showInvalid(certId);
+        }
+
+        function showVerified(data, fallbackCourse, certId) {
+            const rawName = (data.name || data.studentName || data.fullName || "").toString();
+            const name = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : "-";
+            document.getElementById('v-student').textContent = name;
+            document.getElementById('v-course').textContent = data.course || fallbackCourse;
+            document.getElementById('v-id').textContent = data.certId || certId;
+            showOnly('verified-state');
         }
 
         function showInvalid(id) {
-            document.getElementById('loading-state').style.display = 'none';
-            document.getElementById('invalid-state').style.display = 'block';
             document.getElementById('i-id').textContent = id || 'Missing ID';
+            showOnly('invalid-state');
         }
+
+        function showError(message) {
+            document.getElementById('e-message').textContent = message;
+            showOnly('error-state');
+        }
+
+        function retryVerification() { verifyCertificate(lastId); }
+
+        function resetToInput() {
+            history.pushState({}, '', window.location.pathname);
+            document.getElementById('cert-input').value = '';
+            showOnly('input-state');
+            document.getElementById('cert-input').focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const certId = new URLSearchParams(window.location.search).get('id');
+
+            document.getElementById('verify-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const value = document.getElementById('cert-input').value.trim();
+                if (!value) return;
+                history.pushState({}, '', '?id=' + encodeURIComponent(value));
+                verifyCertificate(value);
+            });
+
+            if (certId && certId.trim()) {
+                verifyCertificate(certId);
+            } else {
+                showOnly('input-state');
+            }
+        });
     </script>
 </body>
 </html>
